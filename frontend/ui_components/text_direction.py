@@ -11,7 +11,6 @@ The interface itself stays in English. Only the text people write and read is af
 import unicodedata
 
 import streamlit as st
-import streamlit.components.v1 as components
 
 RTL_SHARE_THRESHOLD = 0.3   # a message is RTL if at least 30% of its letters are RTL
                             # (RTL answers often contain English airport codes and terms)
@@ -48,10 +47,10 @@ def apply_styles() -> None:
         </style>""", unsafe_allow_html=True)
     # Streamlit does not let us set attributes on its input box, so a tiny script sets dir="auto"
     # on it (and again whenever Streamlit redraws the page).
-    components.html("""<script>
+    st.iframe("""<script>
         const doc = window.parent.document;
         const setAuto = () => doc.querySelectorAll('[data-testid="stChatInput"] textarea')
                                  .forEach(box => box.setAttribute("dir", "auto"));
         setAuto();
         new MutationObserver(setAuto).observe(doc.body, {childList: true, subtree: true});
-        </script>""", height=0)
+        </script>""", height=1)

@@ -11,7 +11,7 @@ import uuid
 import streamlit as st
 
 import backend_client
-from ui_components import conversation_list, message_bubble, text_direction, voice_input
+from ui_components import conversation_list, message_bubble, page_style, text_direction, voice_input
 
 EXAMPLE_QUESTIONS = [
     "Which airports in New England are strong candidates for terminal expansion?",
@@ -22,6 +22,7 @@ EXAMPLE_QUESTIONS = [
 
 st.set_page_config(page_title="Airport Investment Agent", page_icon="✈️")
 text_direction.apply_styles()
+page_style.apply()
 
 
 def start_new_conversation() -> None:
@@ -84,8 +85,11 @@ if messages and messages[-1]["role"] == "user":
     messages.append(answer)
     st.rerun()
 
-# Step 1: a new question, typed or recorded (the microphone button is inside the chat box)
-chat_value = st.chat_input("Ask about US airports, or record your question...", accept_audio=True)
+# Step 1: a new question, typed or recorded (the microphone button is inside the chat box).
+# A recording is turned into text and put back into the box for editing; only a typed submit is sent.
+voice_input.prefill_chat_box()
+chat_value = st.chat_input("Ask about US airports, or record your question...", accept_audio=True,
+                           key=voice_input.CHAT_BOX_KEY)
 if question := voice_input.question_from(chat_value):
     ask(question)
     st.rerun()
