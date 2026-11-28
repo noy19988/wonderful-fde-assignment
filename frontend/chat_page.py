@@ -87,9 +87,14 @@ if messages and messages[-1]["role"] == "user":
 
 # Step 1: a new question, typed or recorded (the microphone button is inside the chat box).
 # A recording is turned into text and put back into the box for editing; only a typed submit is sent.
+# While a recording is being transcribed, the chat box itself says so and is disabled.
 voice_input.prefill_chat_box()
-chat_value = st.chat_input("Ask about US airports, or record your question...", accept_audio=True,
-                           key=voice_input.CHAT_BOX_KEY)
-if question := voice_input.question_from(chat_value):
+transcribing = voice_input.is_transcribing()
+chat_value = st.chat_input("Transcribing your recording..." if transcribing
+                           else "Ask about US airports, or record your question...",
+                           accept_audio=True, key=voice_input.CHAT_BOX_KEY, disabled=transcribing)
+if transcribing:
+    voice_input.finish_transcription()
+elif question := voice_input.question_from(chat_value):
     ask(question)
     st.rerun()
