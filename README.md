@@ -5,6 +5,7 @@ A chat agent that helps analysts find US airports where terminal expansion would
 - **Backend** (`backend/`): FastAPI server with the data layer, the scoring engine and the agent.
 - **Frontend** (`frontend/`): Streamlit chat page.
 - **Design document** (scoring methodology, tradeoffs, use of AI): [docs/DESIGN.md](docs/DESIGN.md)
+- **Deployment** with Google sign-in: [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md)
 
 ## Setup (once)
 
@@ -25,13 +26,3 @@ frontend/.venv/bin/streamlit run frontend/chat_page.py     # http://localhost:85
 ```
 
 Ask by typing, or press the microphone in the chat box to ask by voice. Speech is transcribed locally by an open-source Whisper model, downloaded automatically (about 500 MB) the first time it is used.
-
-## Verification
-
-```bash
-cd backend && .venv/bin/python -m pytest                # unit tests, data quality checks, hand calculation (no LLM)
-cd backend && .venv/bin/python sensitivity_analysis.py  # how stable the ranking is when weights change
-cd backend && .venv/bin/python evaluate_agent.py        # runs the agent on 10 questions (calls Claude, small cost)
-```
-
-The latest agent evaluation report is in [docs/AGENT_EVALUATION.md](docs/AGENT_EVALUATION.md).

@@ -111,21 +111,8 @@ A ranking always has a top 10, so the agent calls an airport a strong candidate 
 | Conversations | JSON files, no user accounts | Database with login | Enough for the brief; a real deployment would store them per user |
 | Speech to text | Local Whisper | Cloud speech API | No extra key or cost, works offline, keeps recordings on the server |
 
-## 7. How we know the answers are right
-
-| Layer | Check | Result |
-|---|---|---|
-| Data | `tests/test_data_quality.py` on the real snapshot | Two independent BTS sources agree exactly for all 144 airports; FAA and BTS within 3.2%; no unknown gaps |
-| Calculations | `tests/test_hand_calculation.py`: a second, independent implementation | Identical scores for 7 airports (SFO, BOS, PWM, HVN, LAX, SNA, ANC) |
-| Stability | `sensitivity_analysis.py`: each weight +/-10 points, penalty variations | 8-10 of the top 10 unchanged in every variant; rank correlation >= 0.97; New England's top two never change |
-| Agent | `evaluate_agent.py`: 10 questions incl. adversarial ones | See `docs/AGENT_EVALUATION.md`: tool choice, behavior checks, and every number in the answer looked up in the tool results |
-| Code | 46 unit tests (`pytest`) | All pass |
-
-We also compared the agent with two web-search assistants on "compare all large airports". The underlying traffic facts matched (e.g. year-on-year change: DFW -2.6% vs -2.5%, LAX -3.8% in both). The differences came from units (departing vs total passengers), scope (terminal-only vs any investment) and their use of forward-looking news (capital programs, land), which this agent deliberately does not use. The comparison led to four improvements: explicit departing-passenger labels, "data completeness" instead of "confidence", the per-airport recommendation, and the capped-growth warning.
-
-## 8. Limitations and next steps
+## 7. Limitations and next steps
 
 - Add forward-looking inputs: FAA Terminal Area Forecast, airport capital improvement plans, airport land area (FAA records) to flag airports that cannot expand.
 - Add fares (BTS DB1B) as another unmet-demand signal: constrained airports often show high fares rather than fuller planes.
 - Store conversations per user in a database, behind a login.
-- Run the agent evaluation in CI on every change to the instructions or tools.

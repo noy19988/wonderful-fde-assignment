@@ -6,7 +6,6 @@ node_modules/
 __pycache__/
 .venv/
 
-.pytest_cache/
 
 # Downloaded data (rebuilt by backend/refresh_data.py)
 backend/snapshot/*
@@ -14,3 +13,7 @@ backend/snapshot/*
 
 # Saved chat conversations (may contain what users typed)
 backend/conversations/
+
+# Google sign-in settings
+frontend/.streamlit/secrets.toml
+.streamlit/secrets.toml

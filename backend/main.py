@@ -18,4 +18,4 @@ app = FastAPI(title="Airport Investment Agent")
 app.include_router(routes.router)
 
 if __name__ == "__main__":
-    uvicorn.run(app, host="127.0.0.1", port=int(os.environ.get("PORT", 8010)))
+    uvicorn.run(app, host=os.environ.get("HOST", "127.0.0.1"), port=int(os.environ.get("PORT", 8010)))

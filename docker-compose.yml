@@ -1,0 +1,46 @@
+# Production setup (docs/DEPLOYMENT.md). Only Caddy is reachable from the internet.
+
+services:
+  backend:
+    build: ./backend
+    restart: unless-stopped
+    environment:
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:?set it in .env}
+    volumes:
+      - snapshot:/app/snapshot
+      - conversations:/app/conversations
+      - models:/root/.cache/huggingface   # the speech-to-text model
+
+  frontend:
+    build: ./frontend
+    restart: unless-stopped
+    depends_on: [backend]
+    environment:
+      BACKEND_URL: http://backend:8010
+      REQUIRE_LOGIN: "1"   # without secrets.toml the app is locked, not open
+    volumes:
+      - type: bind
+        source: ./frontend/.streamlit/secrets.toml
+        target: /app/.streamlit/secrets.toml
+        read_only: true
+        bind:
+          create_host_path: false   # fail if the file is missing
+
+  caddy:   # HTTPS, with a certificate it gets and renews by itself
+    image: caddy:2
+    restart: unless-stopped
+    depends_on: [frontend]
+    ports:
+      - "80:80"
+      - "443:443"
+    environment:
+      DOMAIN: ${DOMAIN:?set it in .env}
+    volumes:
+      - ./Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+
+volumes:
+  snapshot:
+  conversations:
+  models:
+  caddy_data:

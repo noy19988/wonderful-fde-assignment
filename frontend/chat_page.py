@@ -11,7 +11,7 @@ import uuid
 import streamlit as st
 
 import backend_client
-from ui_components import conversation_list, message_bubble, page_style, text_direction, voice_input
+from ui_components import conversation_list, message_bubble, page_style, sign_in, text_direction, voice_input
 
 EXAMPLE_QUESTIONS = [
     "Which airports in New England are strong candidates for terminal expansion?",
@@ -20,9 +20,10 @@ EXAMPLE_QUESTIONS = [
     "What is the unmet flight demand in SFO airport and why?",
 ]
 
-st.set_page_config(page_title="Airport Investment Agent", page_icon="✈️")
+st.set_page_config(page_title="Airport Investment Agent", page_icon=":material/flight:")
 text_direction.apply_styles()
 page_style.apply()
+sign_in.require_allowed_user()
 
 
 def start_new_conversation() -> None:
@@ -42,9 +43,9 @@ def ask(question: str) -> None:
 if "conversation_id" not in st.session_state:
     start_new_conversation()
 
-# --- Sidebar: new conversation, previous conversations, data freshness ---
+# --- Sidebar: new conversation, previous conversations ---
 with st.sidebar:
-    st.header("✈️ Airport Investment Agent")
+    st.header(":material/flight: Airport Investment Agent")
     st.caption("Ranks US airports for terminal expansion, using public FAA, BTS and OpenStreetMap data "
                "and a deterministic scoring method.")
     st.button("New conversation", on_click=start_new_conversation, use_container_width=True)
@@ -54,10 +55,7 @@ with st.sidebar:
     else:
         conversation_list.show(st.session_state.conversation_id, on_open=open_conversation,
                                on_deleted_current=start_new_conversation)
-        st.subheader("Data")
-        for name, info in health["snapshot"].items():
-            stale = " ⚠️" if info.get("stale") else ""
-            st.caption(f"**{name}**: {info.get('period') or 'current'} (downloaded {info['fetched_at'][:10]}){stale}")
+    sign_in.show_signed_in_user()
 
 # --- The conversation ---
 st.title("Airport Investment Agent")

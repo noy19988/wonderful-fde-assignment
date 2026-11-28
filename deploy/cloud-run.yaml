@@ -1,0 +1,65 @@
+# One Cloud Run service with two containers. Only the frontend receives traffic;
+# the backend is reachable only from inside the service. deploy_cloud_run.sh fills in the values marked with a dollar sign.
+apiVersion: serving.knative.dev/v1
+kind: Service
+metadata:
+  name: ${SERVICE}
+spec:
+  template:
+    metadata:
+      annotations:
+        autoscaling.knative.dev/maxScale: "1"   # conversations are files: one instance, and a cap on cost
+        run.googleapis.com/sessionAffinity: "true"
+        run.googleapis.com/execution-environment: gen2
+        run.googleapis.com/container-dependencies: '{"frontend":["backend"]}'
+    spec:
+      serviceAccountName: ${SERVICE_ACCOUNT}
+      timeoutSeconds: 3600   # the Streamlit page keeps one connection open
+      containers:
+        - name: frontend
+          image: ${IMAGES}/frontend
+          ports:
+            - containerPort: 8501
+          env:
+            - name: BACKEND_URL
+              value: http://127.0.0.1:8010
+            - name: REQUIRE_LOGIN
+              value: "1"
+          resources:
+            limits: {cpu: "1", memory: 1Gi}
+          volumeMounts:
+            - name: streamlit-secrets
+              mountPath: /app/.streamlit
+        - name: backend
+          image: ${IMAGES}/backend
+          env:
+            - name: HOST
+              value: 0.0.0.0   # the startup probe cannot reach 127.0.0.1; the port is still not public
+            - name: ANTHROPIC_API_KEY
+              valueFrom:
+                secretKeyRef: {name: anthropic-api-key, key: latest}
+          resources:
+            limits: {cpu: "2", memory: 4Gi}
+          startupProbe:
+            tcpSocket: {port: 8010}
+            periodSeconds: 10
+            failureThreshold: 24
+          volumeMounts:
+            - name: snapshot
+              mountPath: /app/snapshot
+            - name: conversations
+              mountPath: /app/conversations
+      volumes:
+        - name: streamlit-secrets
+          secret:
+            secretName: streamlit-secrets
+            items:
+              - {key: latest, path: secrets.toml}
+        - name: snapshot
+          csi:
+            driver: gcsfuse.run.googleapis.com
+            volumeAttributes: {bucketName: "${BUCKET}", mountOptions: "only-dir=snapshot,implicit-dirs"}
+        - name: conversations
+          csi:
+            driver: gcsfuse.run.googleapis.com
+            volumeAttributes: {bucketName: "${BUCKET}", mountOptions: "only-dir=conversations,implicit-dirs"}

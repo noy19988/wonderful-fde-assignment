@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+**/__pycache__/
+# Secrets are mounted when the container runs, never built into the image
+.streamlit/secrets.toml
+.env*

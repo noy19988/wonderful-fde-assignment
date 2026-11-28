@@ -12,6 +12,3 @@ uvicorn==0.54.0
 # Voice input (local speech to text)
 faster-whisper==1.2.1
 av==19.0.2
-
-# Tests
-pytest==9.2.0
