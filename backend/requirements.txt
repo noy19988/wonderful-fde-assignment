@@ -1,0 +1,17 @@
+# Data layer
+pandas==3.1.1
+httpx==0.29.0
+openpyxl==3.1.5   # reads the FAA Excel file
+
+# Agent and server
+anthropic==2.14.0
+python-dotenv==1.2.4
+fastapi==0.165.0
+uvicorn==0.54.0
+
+# Voice input (local speech to text)
+faster-whisper==1.2.1
+av==19.0.2
+
+# Tests
+pytest==9.2.0
