@@ -1,0 +1,16 @@
+.DS_Store
+.env
+.env.*
+!.env.example
+node_modules/
+__pycache__/
+.venv/
+
+.pytest_cache/
+
+# Downloaded data (rebuilt by backend/refresh_data.py)
+backend/snapshot/*
+!backend/snapshot/.gitkeep
+
+# Saved chat conversations (may contain what users typed)
+backend/conversations/
